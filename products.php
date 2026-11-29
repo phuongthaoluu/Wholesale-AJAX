@@ -37,7 +37,6 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Management - Wholesale AJAX</title>
-
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         rel="stylesheet">
@@ -63,6 +62,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <form action="products.php" method="GET" class="form-inline mb-3">
                     <input
                         type="text"
+                        id="searchInput"
                         name="search"
                         class="form-control mr-2"
                         placeholder="Search products..."
@@ -70,6 +70,9 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                     <button type="submit" class="btn btn-primary">
                         Search
+                    </button>
+                    <button type="button" id="ajaxSearchBtn" class="btn btn-success ml-2">
+                        AJAX Search
                     </button>
                     <a href="products.php" class="btn btn-secondary ml-2">
                         Reset
@@ -89,7 +92,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="productTableBody">
                             <?php if (empty($products)): ?>
                                 <tr>
                                     <td colspan="5" class="text-center text-muted">
@@ -130,7 +133,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
 
     </div>
-
+<script src="assets/js/ajax_search.js"></script>
 </body>
 
 </html>
