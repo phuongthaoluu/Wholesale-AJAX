@@ -1,0 +1,99 @@
+<?php 
+require_once __DIR__ . "/config/database.php";
+
+$sql = "
+    SELECT
+        p.product_id,
+        p.product_name,
+        c.category_name,
+        p.price,
+        p.stock_quantity
+    FROM products p
+    INNER JOIN categories c
+        ON p.category_id = c.category_id
+    ORDER BY p.product_id ASC    
+";
+
+$stmt = $pdo->query($sql);
+$products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management - Wholesale AJAX</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary">
+        <a class="navbar-brand" href="products.php">
+            Wholesale Management
+        </a>
+    </nav>
+
+    <div class="container mt-4">
+
+        <h2 class="mb-4">Product Management</h2>
+
+        <div class="card">
+            <div class="card-body">
+
+                <h5 class="card-title">Product List</h5>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price (VND)</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($products as $product): ?>
+                                <tr>
+                                    <td>
+                                        <?= (int) $product["product_id"] ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?>
+                                    </td>
+
+                                    <td>
+                                        <?= number_format($product["price"], 0, ",", ".") ?>
+                                    </td>
+
+                                    <td>
+                                        <?= (int) $product["stock_quantity"] ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
