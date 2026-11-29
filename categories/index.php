@@ -22,7 +22,7 @@
     $totalStock = 0;
 
     foreach ($products as $product) {
-        $totalStock += $product['stock_quantity'];
+        $totalStock += (int) $product['stock_quantity'];
     }
 ?>
 <!DOCTYPE html>
@@ -77,13 +77,15 @@
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">Add New Product</h5>
+                    <h5 id="formTitle" class="fw-bold mb-0">Add New Product</h5>
                 </div>
 
                 <div class="card-body">
                     <div id="formMessage"></div>
 
                     <form id="productForm">
+                        <input type="hidden" id="product_id" name="product_id">
+
                         <div class="mb-3">
                             <label for="product_name" class="form-label">Product Name</label>
                             <input type="text" class="form-control" id="product_name" name="product_name" maxlength="255" required>
@@ -94,8 +96,8 @@
                             <select class="form-select" id="category_id" name="category_id" required>
                                 <option value="">Select a category</option>
                                 <?php foreach ($categories as $category): ?>
-                                    <option value="<?= htmlspecialchars($category['category_id']) ?>">
-                                        <?= htmlspecialchars($category['category_name']) ?>
+                                    <option value="<?= htmlspecialchars((string) $category['category_id'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($category['category_name'], ENT_QUOTES, 'UTF-8') ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -112,7 +114,7 @@
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary">Add Product</button>
+                            <button type="submit" class="btn btn-primary" id="submitButton">Add Product</button>
                             <button type="reset" class="btn btn-outline-secondary" id="resetForm">Reset Form</button>
                         </div>
                     </form>
@@ -137,24 +139,38 @@
                                     <th>Price (VND)</th>
                                     <th>Stock</th>
                                     <th>Last Updated</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody id="productTableBody">
                                 <?php if (empty($products)): ?>
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">
+                                        <td colspan="7" class="text-center text-muted py-4">
                                             No products found.
                                         </td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($products as $product): ?>
                                         <tr>
-                                            <td><?= htmlspecialchars($product['product_id']) ?></td>
-                                            <td><?= htmlspecialchars($product['product_name']) ?></td>
-                                            <td><?= htmlspecialchars($product['category_name']) ?></td>
+                                            <td><?= (int) $product['product_id'] ?></td>
+                                            <td><?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= number_format((float) $product['price'], 0, '.', ',') ?></td>
                                             <td><?= number_format((int) $product['stock_quantity']) ?></td>
-                                            <td><?= htmlspecialchars($product['updated_at']) ?></td>
+                                            <td><?= htmlspecialchars($product['updated_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary edit-button"
+                                                    data-product-id="<?= (int) $product['product_id'] ?>"
+                                                    data-product-name="<?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    data-category-id="<?= (int) $product['category_id'] ?>"
+                                                    data-price="<?= htmlspecialchars((string) $product['price'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    data-stock-quantity="<?= (int) $product['stock_quantity'] ?>"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
