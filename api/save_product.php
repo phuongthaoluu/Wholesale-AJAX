@@ -42,7 +42,7 @@
         exit;
     }
 
-    if (strlen($productName) > 255) {
+    if (mb_strlen($productName) > 255) {
         http_response_code(400);
         echo json_encode([
             'success' => false,
@@ -60,7 +60,8 @@
         exit;
     }
 
-    if ($price === null || !is_numeric($price) || (float) $price < 0) {
+    // 99999999.99 is the largest value of DECIMAL(10, 2)
+    if ($price === null || !is_numeric($price) || (float) $price < 0 || (float) $price > 99999999.99) {
         http_response_code(400);
         echo json_encode([
             'success' => false,
@@ -100,6 +101,9 @@
             exit;
         }
 
+        // The product and its change_log row must be saved together
+        $pdo->beginTransaction();
+
         if ($productId !== null) {
             $stmt = $pdo->prepare("
                 UPDATE products
@@ -120,22 +124,15 @@
                 ':product_id' => $productId
             ]);
 
+            // version always changes, so 0 rows means the product does not exist
             if ($stmt->rowCount() === 0) {
-                $checkStmt = $pdo->prepare("
-                    SELECT product_id
-                    FROM products
-                    WHERE product_id = :product_id
-                ");
-                $checkStmt->execute([':product_id' => $productId]);
-
-                if (!$checkStmt->fetch()) {
-                    http_response_code(404);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Product not found.'
-                    ]);
-                    exit;
-                }
+                $pdo->rollBack();
+                http_response_code(404);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Product not found.'
+                ]);
+                exit;
             }
 
             $message = 'Product updated successfully.';
@@ -169,6 +166,15 @@
             $statusCode = 201;
         }
 
+        // New event => waiting Long Polling requests will see it
+        $logStmt = $pdo->prepare("
+            INSERT INTO change_log (product_id)
+            VALUES (:product_id)
+        ");
+        $logStmt->execute([':product_id' => $productId]);
+
+        $pdo->commit();
+
         $resultStmt = $pdo->prepare("
             SELECT
                 products.product_id,
@@ -199,6 +205,12 @@
             'data' => $product
         ]);
     } catch (PDOException $e) {
+        // Undo everything if one of the queries failed
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log($e->getMessage());
         http_response_code(500);
         echo json_encode([
             'success' => false,
