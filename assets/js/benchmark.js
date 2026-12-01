@@ -212,7 +212,6 @@ function stopPolling() {
     searchInput.disabled = false;
 }
 
-
 methodSelect.addEventListener("change", function() {
     stopPolling();
     setStatus("Select a method and click Run Test.");
