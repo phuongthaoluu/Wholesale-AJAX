@@ -31,3 +31,17 @@ CREATE TABLE IF NOT EXISTS products (
 
     INDEX idx_products_category_id (category_id)
 ) ENGINE=InnoDB;
+
+
+-- One row is added every time a product is inserted or updated.
+-- event_id only increases, so Long Polling uses it as the version cursor.
+CREATE TABLE IF NOT EXISTS change_log (
+    event_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id INT UNSIGNED NOT NULL,
+    changed_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    CONSTRAINT fk_change_log_products
+        FOREIGN KEY (product_id)
+        REFERENCES products(product_id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
