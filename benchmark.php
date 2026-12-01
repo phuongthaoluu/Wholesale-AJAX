@@ -1,8 +1,10 @@
+
 <?php
 require_once __DIR__ . "/config/database.php";
 $search = trim($_GET["search"] ?? "");
 $method = $_GET["method"] ?? "reload";
 $allowedMethods = ["reload", "ajax", "polling"];
+
 if (!in_array($method, $allowedMethods, true)) {
     $method = "reload";
 }
@@ -34,14 +36,14 @@ if ($search !== "") {
     );
 }
 
-$stmt->execute();
-$products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
 $versionStmt = $pdo->query(
     "SELECT COALESCE(MAX(event_id), 0) FROM change_log"
 );
 
 $currentVersion = (int) $versionStmt->fetchColumn();
+
+$stmt->execute();
+$products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,23 +56,22 @@ $currentVersion = (int) $versionStmt->fetchColumn();
         href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         rel="stylesheet">
 </head>
-
 <body class="bg-light">
-    
-<nav class="navbar navbar-expand navbar-dark bg-primary">
-    <a class="navbar-brand" href="products.php">  Wholesale Management </a>
-    <div class="navbar-nav ml-auto">
-        <a class="nav-item nav-link" href="products.php">  Products</a>
-        <a class="nav-item nav-link" href="categories/index.php">  Inventory </a>
-        <a class="nav-item nav-link active" href="benchmark.php"> Benchmark </a>
-    </div>
-</nav>
+    <nav class="navbar navbar-expand navbar-dark bg-primary">
+        <a class="navbar-brand" href="products.php"> Wholesale Management </a>
+        <div class="navbar-nav ml-auto">
+            <a class="nav-item nav-link" href="products.php"> Products </a>
+            <a class="nav-item nav-link" href="categories/index.php"> Inventory </a>
+            <a class="nav-item nav-link active" href="benchmark.php"> Benchmark </a>
+        </div>
+    </nav>
     <div class="container mt-4">
         <h2>AJAX Performance Benchmark</h2>
         <p class="text-muted">
             Compare Full-Page Reload, AJAX Fetch API,
             and Long Polling.
         </p>
+
         <div class="card mb-4">
             <div class="card-body">
                 <h5>Experiment Settings</h5>
@@ -100,6 +101,7 @@ $currentVersion = (int) $versionStmt->fetchColumn();
                 </form>
             </div>
         </div>
+
         <div class="card mb-4">
             <div class="card-body">
                 <h5>Product Results</h5>
@@ -114,6 +116,7 @@ $currentVersion = (int) $versionStmt->fetchColumn();
                                 <th>Stock</th>
                             </tr>
                         </thead>
+
                         <tbody id="benchmarkTableBody">
                             <?php if (empty($products)): ?>
                                 <tr>
@@ -171,5 +174,4 @@ $currentVersion = (int) $versionStmt->fetchColumn();
     </div>
     <script src="assets/js/benchmark.js"></script>
 </body>
-
 </html>
