@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . "/config/database.php";
 $search = trim($_GET["search"] ?? "");
@@ -12,7 +13,6 @@ $sql = "
     INNER JOIN categories c
         ON p.category_id = c.category_id
 ";
-
 if ($search !== "") {
     $sql .= " WHERE p.product_name LIKE :search";
 }
@@ -23,6 +23,26 @@ if ($search !== "") {
 }
 $stmt->execute();
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$productImages = [
+    "nuoc suoi" => "nuoc-suoi.jpg",
+    "nuoc ngot pepsi" => "nuoc-ngot-pepsi.jpg",
+    "nuoc cam" => "nuoc-cam.jpg",
+    "banh quy" => "banh-quy.jpg",
+    "keo sua" => "keo-sua.jpg",
+    "ly nhua" => "ly-nhua.jpg",
+    "hop dung thuc pham" => "hop-dung-thuc-pham.jpg",
+    "mi goi" => "mi-goi.jpg",
+    "gao tui 5kg" => "gao-tui-5kg.jpg",
+    "but bi" => "but-bi.jpg"
+];
+
+function getProductImage($productName, $productImages)
+{
+    $name = strtolower(trim($productName));
+    $name = preg_replace('/\s*-\s*lo\s+\d+$/', '', $name);
+    return "assets/images/products/" . ($productImages[$name] ?? "default.jpg");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -59,17 +79,13 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </header>
     <section class="hero-banner">
         <div class="hero-content">
-            <p class="hero-kicker">
-                THE EVERYDAY COLLECTION
-            </p>
+            <p class="hero-kicker">THE EVERYDAY COLLECTION</p>
             <h1>
                 GOOD<br>
                 PRODUCTS.
                 <span>GREAT VALUE.</span>
             </h1>
-            <p class="hero-description">
-                Your everyday wholesale essentials.
-            </p>
+            <p class="hero-description">Your everyday wholesale essentials.</p>
         </div>
         <div class="hero-image">
             <img src="assets/images/hero-products.webp" alt="Milk and snack illustration">
@@ -88,45 +104,30 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         class="form-control mr-2"
                         placeholder="Search products..."
                         value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
-                    <button type="submit" class="btn btn-primary">   Search </button>
+                    <button type="submit" class="btn btn-primary"> Search </button>
                     <button type="button" id="ajaxSearchBtn" class="btn btn-success ml-2"> AJAX Search </button>
                     <a href="products.php" class="btn btn-secondary ml-2"> Reset </a>
                 </form>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th>ID</th>
-                                <th>Product Name</th>
-                                <th>Category</th>
-                                <th>Price (VND)</th>
-                                <th>Stock</th>
-                            </tr>
-                        </thead>
-                        <tbody id="productTableBody">
-                            <?php if (empty($products)): ?>
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted">
-                                        No products found.
-                                    </td>
-                                </tr>
-                            <?php else: ?>
-                                <?php foreach ($products as $product): ?>
-                                    <tr>
-                                        <td> <?= (int) $product["product_id"] ?></td>
-                                        <td> <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?> </td>
-                                        <td> <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?></td>
-                                        <td> <?= number_format($product["price"], 0, ",", ".") ?> </td>
-                                        <td> <?= (int) $product["stock_quantity"] ?> </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
+                <div class="product-grid" id="productGrid"
+                    data-images="<?= htmlspecialchars(json_encode($productImages), ENT_QUOTES, 'UTF-8') ?>">
+                    <?php if (empty($products)): ?>
+                        <div class="product-message">No products found.</div>
+                    <?php else: ?>
+                        <?php foreach ($products as $product): ?>
+                            <article class="product-card">
+                                <img src="<?= htmlspecialchars(getProductImage($product["product_name"], $productImages), ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($product["product_name"], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                                <span class="product-category"> <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?> </span>
+                                <h3 class="product-name"> <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?> </h3>
+                                <span class="product-price"> <?= number_format($product["price"], 0, ",", ".") ?> ₫ </span>
+                                <span class="product-stock"> <?= (int) $product["stock_quantity"] ?> in stock · #<?= (int) $product["product_id"] ?> </span>
+                            </article>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
-    <script src="assets/js/ajax_search.js"></script>
+    <script src="assets/js/ajax_search.js?v=<?= filemtime(__DIR__ . '/assets/js/ajax_search.js') ?>"></script>
 </body>
 </html>
