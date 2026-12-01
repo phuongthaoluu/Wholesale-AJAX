@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . "/config/database.php";
 $search = trim($_GET["search"] ?? "");
@@ -37,9 +36,16 @@ if ($search !== "") {
 
 $stmt->execute();
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$versionStmt = $pdo->query(
+    "SELECT COALESCE(MAX(event_id), 0) FROM change_log"
+);
+
+$currentVersion = (int) $versionStmt->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,6 +54,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         rel="stylesheet">
 </head>
+
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-primary">
         <a class="navbar-brand" href="products.php"> Wholesale Management </a>
@@ -61,7 +68,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="card mb-4">
             <div class="card-body">
                 <h5>Experiment Settings</h5>
-                <form id="benchmarkForm" action="benchmark.php" method="GET">
+                <form id="benchmarkForm" action="benchmark.php" method="GET" data-version="<?= $currentVersion ?>">
                     <div class="form-group">
                         <label for="methodSelect">Communication Method</label>
                         <select id="methodSelect" name="method" class="form-control">
@@ -78,15 +85,12 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                     <div class="form-group">
                         <label for="searchInput">Product Keyword</label>
-                        <input
-                            type="text"
-                            id="searchInput"
-                            name="search"
-                            class="form-control"
-                            placeholder="Enter product name..."
-                            value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="text" id="searchInput" name="search" class="form-control" placeholder="Enter product name..." value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
                     <button type="submit" id="runTestBtn" class="btn btn-primary"> Run Test </button>
+                    <div id="benchmarkStatus" class="alert alert-info mt-3 mb-0" role="status" aria-live="polite">
+                        Select a method and click Run Test.
+                    </div>
                 </form>
             </div>
         </div>
@@ -116,13 +120,13 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tr>
                                         <td><?= (int) $product["product_id"] ?></td>
                                         <td>
-                                            <?= htmlspecialchars( $product["product_name"], ENT_QUOTES, "UTF-8") ?>
+                                            <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?>
                                         </td>
                                         <td>
-                                            <?= htmlspecialchars( $product["category_name"], ENT_QUOTES, "UTF-8") ?>
+                                            <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?>
                                         </td>
                                         <td>
-                                            <?= number_format($product["price"], 0, ",", "." ) ?>
+                                            <?= number_format($product["price"], 0, ",", ".") ?>
                                         </td>
                                         <td>
                                             <?= (int) $product["stock_quantity"] ?>
@@ -161,4 +165,5 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
     <script src="assets/js/benchmark.js"></script>
 </body>
+
 </html>
