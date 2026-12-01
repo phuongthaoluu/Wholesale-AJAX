@@ -35,6 +35,25 @@ function createCell(value) {
     return cell;
 }
 
+function getStockClass(quantity) {
+    if (quantity === 0) {
+        return 'text-bg-danger';
+    }
+
+    return quantity <= 30 ? 'text-bg-warning' : 'text-bg-success';
+}
+
+function createStockCell(quantity) {
+    const cell = document.createElement('td');
+    const badge = document.createElement('span');
+
+    badge.className = `badge ${getStockClass(Number(quantity))}`;
+    badge.textContent = formatNumber(quantity);
+    cell.appendChild(badge);
+
+    return cell;
+}
+
 function createEditButton(product) {
     const button = document.createElement('button');
 
@@ -53,12 +72,13 @@ function createEditButton(product) {
 
 function createProductRow(product) {
     const row = document.createElement('tr');
+    row.dataset.productId = product.product_id;
 
     row.appendChild(createCell(product.product_id));
     row.appendChild(createCell(product.product_name));
     row.appendChild(createCell(product.category_name));
     row.appendChild(createCell(formatNumber(product.price)));
-    row.appendChild(createCell(formatNumber(product.stock_quantity)));
+    row.appendChild(createStockCell(product.stock_quantity));
     row.appendChild(createCell(product.updated_at));
 
     const actionCell = document.createElement('td');
@@ -68,26 +88,42 @@ function createProductRow(product) {
     return row;
 }
 
-function addProductToTable(product) {
-    const emptyRow = productTableBody.querySelector('td[colspan]');
+// Add a new row, or replace the old row of the same product.
+// Used after saving the form and also by long_polling.js.
+function applyProduct(product) {
+    const emptyCell = productTableBody.querySelector('td[colspan]');
 
-    if (emptyRow) {
+    if (emptyCell) {
         productTableBody.innerHTML = '';
     }
 
-    productTableBody.prepend(createProductRow(product));
+    const newRow = createProductRow(product);
+    newRow.classList.add('row-highlight');
+
+    const oldRow = productTableBody.querySelector(
+        `tr[data-product-id="${product.product_id}"]`
+    );
+
+    if (oldRow) {
+        oldRow.replaceWith(newRow);
+    } else {
+        productTableBody.prepend(newRow);
+    }
+
+    return newRow;
 }
 
-function updateProductInTable(product) {
-    const rows = productTableBody.querySelectorAll('tr');
+// Count again from the table, so the same change is never added twice
+function updateSummary() {
+    const buttons = productTableBody.querySelectorAll('.edit-button');
+    let stockSum = 0;
 
-    rows.forEach(row => {
-        const idCell = row.cells[0];
-
-        if (idCell && idCell.textContent.trim() === String(product.product_id)) {
-            row.replaceWith(createProductRow(product));
-        }
+    buttons.forEach(button => {
+        stockSum += Number(button.dataset.stockQuantity);
     });
+
+    totalProducts.textContent = formatNumber(buttons.length);
+    totalStock.textContent = formatNumber(stockSum);
 }
 
 function resetProductForm() {
@@ -131,13 +167,6 @@ productForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
     const formData = new FormData(productForm);
-    const isEditing = productIdInput.value !== '';
-
-    const previousStock = isEditing
-        ? Number(productTableBody.querySelector(
-            `button[data-product-id="${productIdInput.value}"]`
-        )?.dataset.stockQuantity || 0)
-        : 0;
 
     submitButton.disabled = true;
     submitButton.textContent = 'Saving...';
@@ -154,34 +183,8 @@ productForm.addEventListener('submit', async function (event) {
             throw new Error(result.message || 'Unable to save product.');
         }
 
-        const product = result.data;
-
-        if (isEditing) {
-            updateProductInTable(product);
-
-            const currentTotalStock = Number(
-                totalStock.textContent.replace(/,/g, '')
-            );
-
-            const stockDifference =
-                Number(product.stock_quantity) - previousStock;
-
-            totalStock.textContent = formatNumber(
-                currentTotalStock + stockDifference
-            );
-        } else {
-            addProductToTable(product);
-
-            const currentTotalProducts = Number(totalProducts.textContent);
-            const currentTotalStock = Number(
-                totalStock.textContent.replace(/,/g, '')
-            );
-
-            totalProducts.textContent = currentTotalProducts + 1;
-            totalStock.textContent = formatNumber(
-                currentTotalStock + Number(product.stock_quantity)
-            );
-        }
+        applyProduct(result.data);
+        updateSummary();
 
         showMessage(result.message, 'success');
         resetProductForm();

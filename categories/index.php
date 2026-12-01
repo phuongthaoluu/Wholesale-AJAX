@@ -1,6 +1,20 @@
 <?php
     require_once __DIR__ . '/../config/database.php';
 
+    function getStockClass(int $quantity): string
+    {
+        if ($quantity === 0) {
+            return 'text-bg-danger';
+        }
+
+        return $quantity <= 30 ? 'text-bg-warning' : 'text-bg-success';
+    }
+
+    // Read the version BEFORE the products, so a change made in between is not missed
+    $lastVersion = (int) $pdo
+        ->query("SELECT COALESCE(MAX(event_id), 0) FROM change_log")
+        ->fetchColumn();
+
     $stmt = $pdo->query("
         SELECT category_id, category_name
         FROM categories
@@ -32,16 +46,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory and Stock Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* The table scrolls inside its card and keeps the header visible */
+        .table-wrapper { max-height: 70vh; overflow: auto; position: relative; }
+        .table-wrapper thead th { position: sticky; top: 0; z-index: 1; }
+        .activity-list { max-height: 260px; overflow-y: auto; }
+        /* Yellow flash on a row that has just changed */
+        .row-highlight > td { animation: row-flash 4s ease-out; }
+        @keyframes row-flash {
+            0%, 40% { background-color: #ffe066; }
+        }
+    </style>
 </head>
 <body class="bg-light">
 
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand fw-semibold">Wholesale Management</span>
+        <a href="../products.php" class="btn btn-outline-light btn-sm">Product Search</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h1 class="fw-bold">Inventory Management</h1>
             <p class="text-muted mb-0">Manage product categories and stock quantities.</p>
         </div>
-        <a href="../index.php" class="btn btn-outline-secondary">Back to Home</a>
+        <span id="liveStatus" class="badge rounded-pill text-bg-secondary" data-version="<?= $lastVersion ?>">
+            Connecting...
+        </span>
     </div>
 
     <div class="row g-3 mb-4">
@@ -49,7 +83,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <p class="text-muted mb-1">Total Products</p>
-                    <h3 id="totalProducts" class="fw-bold mb-0"><?= $totalProducts ?></h3>
+                    <h3 id="totalProducts" class="fw-bold mb-0"><?= number_format($totalProducts) ?></h3>
                 </div>
             </div>
         </div>
@@ -123,6 +157,13 @@
 
             <div class="card border-0 shadow-sm mt-4">
                 <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Live Activity</h5>
+                </div>
+                <ul id="activityList" class="list-group list-group-flush activity-list"></ul>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">Add Category</h5>
                 </div>
 
@@ -144,7 +185,7 @@
                 </div>
 
                 <div class="card-body">
-                    <div class="table-responsive">
+                    <div id="tableWrapper" class="table-responsive table-wrapper">
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
                                 <tr>
@@ -166,12 +207,16 @@
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($products as $product): ?>
-                                        <tr>
+                                        <tr data-product-id="<?= (int) $product['product_id'] ?>">
                                             <td><?= (int) $product['product_id'] ?></td>
                                             <td><?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= number_format((float) $product['price'], 0, '.', ',') ?></td>
-                                            <td><?= number_format((int) $product['stock_quantity']) ?></td>
+                                            <td>
+                                                <span class="badge <?= getStockClass((int) $product['stock_quantity']) ?>">
+                                                    <?= number_format((int) $product['stock_quantity']) ?>
+                                                </span>
+                                            </td>
                                             <td><?= htmlspecialchars($product['updated_at'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td>
                                                 <button
@@ -200,5 +245,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../assets/js/inventory.js"></script>
+<script src="../assets/js/long_polling.js"></script>
 </body>
 </html>
