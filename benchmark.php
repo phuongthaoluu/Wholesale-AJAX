@@ -56,9 +56,15 @@ $currentVersion = (int) $versionStmt->fetchColumn();
 </head>
 
 <body class="bg-light">
-    <nav class="navbar navbar-dark bg-primary">
-        <a class="navbar-brand" href="products.php"> Wholesale Management </a>
-    </nav>
+    
+<nav class="navbar navbar-expand navbar-dark bg-primary">
+    <a class="navbar-brand" href="products.php">  Wholesale Management </a>
+    <div class="navbar-nav ml-auto">
+        <a class="nav-item nav-link" href="products.php">  Products</a>
+        <a class="nav-item nav-link" href="categories/index.php">  Inventory </a>
+        <a class="nav-item nav-link active" href="benchmark.php"> Benchmark </a>
+    </div>
+</nav>
     <div class="container mt-4">
         <h2>AJAX Performance Benchmark</h2>
         <p class="text-muted">

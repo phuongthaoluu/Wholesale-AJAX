@@ -60,13 +60,15 @@
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-dark bg-primary">
-    <div class="container">
-        <span class="navbar-brand fw-semibold">Wholesale Management</span>
-        <a href="../products.php" class="btn btn-outline-light btn-sm">Product Search</a>
+
+<nav class="navbar navbar-expand navbar-dark bg-primary">
+    <a class="navbar-brand" href="../products.php"> Wholesale Management </a>
+    <div class="navbar-nav ms-auto">
+        <a class="nav-item nav-link" href="../products.php"> Products </a>
+        <a class="nav-item nav-link active" href="index.php"> Inventory</a>
+        <a class="nav-item nav-link" href="../benchmark.php">  Benchmark</a>
     </div>
 </nav>
-
 <div class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
@@ -77,7 +79,6 @@
             Connecting...
         </span>
     </div>
-
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card border-0 shadow-sm">
