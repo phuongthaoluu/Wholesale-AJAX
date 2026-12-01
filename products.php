@@ -1,7 +1,15 @@
-
 <?php
 require_once __DIR__ . "/config/database.php";
-$search = trim($_GET["search"] ?? "");
+$search = is_string($_GET["search"] ?? "") ? trim($_GET["search"] ?? "") : "";
+$method = $_GET["method"] ?? "ajax";
+if (!in_array($method, ["reload", "ajax"], true)) {
+    $method = "ajax";
+}
+$categories = $pdo->query("SELECT category_name FROM categories GROUP BY category_name ORDER BY MIN(category_id) ASC")->fetchAll(PDO::FETCH_COLUMN);
+$categoryFilter = $_GET["category"] ?? "";
+if (!in_array($categoryFilter, $categories, true)) {
+    $categoryFilter = "";
+}
 $sql = "
     SELECT
         p.product_id,
@@ -23,7 +31,7 @@ if ($search !== "") {
 }
 $stmt->execute();
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
+$visibleCount = count(array_filter($products, fn($product) => $categoryFilter === "" || $product["category_name"] === $categoryFilter));
 $productImages = [
     "nuoc suoi" => "nuoc-suoi.jpg",
     "nuoc ngot pepsi" => "nuoc-ngot-pepsi.jpg",
@@ -36,7 +44,6 @@ $productImages = [
     "gao tui 5kg" => "gao-tui-5kg.jpg",
     "but bi" => "but-bi.jpg"
 ];
-
 function getProductImage($productName, $productImages)
 {
     $name = strtolower(trim($productName));
@@ -91,43 +98,73 @@ function getProductImage($productName, $productImages)
             <img src="assets/images/hero-products.webp" alt="Milk and snack illustration">
         </div>
     </section>
-    <div class="container mt-4">
-        <h2 class="mb-4">Product Management</h2>
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Product List</h5>
-                <form action="products.php" method="GET" class="form-inline mb-3">
-                    <input
-                        type="text"
-                        id="searchInput"
-                        name="search"
-                        class="form-control mr-2"
-                        placeholder="Search products..."
-                        value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
-                    <button type="submit" class="btn btn-primary"> Search </button>
-                    <button type="button" id="ajaxSearchBtn" class="btn btn-success ml-2"> AJAX Search </button>
-                    <a href="products.php" class="btn btn-secondary ml-2"> Reset </a>
-                </form>
-                <div class="product-grid" id="productGrid"
-                    data-images="<?= htmlspecialchars(json_encode($productImages), ENT_QUOTES, 'UTF-8') ?>">
-                    <?php if (empty($products)): ?>
-                        <div class="product-message">No products found.</div>
-                    <?php else: ?>
-                        <?php foreach ($products as $product): ?>
-                            <article class="product-card">
-                                <img src="<?= htmlspecialchars(getProductImage($product["product_name"], $productImages), ENT_QUOTES, 'UTF-8') ?>"
-                                    alt="<?= htmlspecialchars($product["product_name"], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                                <span class="product-category"> <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?> </span>
-                                <h3 class="product-name"> <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?> </h3>
-                                <span class="product-price"> <?= number_format($product["price"], 0, ",", ".") ?> ₫ </span>
-                                <span class="product-stock"> <?= (int) $product["stock_quantity"] ?> in stock · #<?= (int) $product["product_id"] ?> </span>
-                            </article>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+    <main class="catalog-main">
+        <h2 class="catalog-title">All Products.</h2>
+        <form action="products.php" method="GET" id="searchForm">
+            <input type="hidden" name="method" id="searchMethod" value="<?= htmlspecialchars($method, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="category" id="categoryFilter" value="<?= htmlspecialchars($categoryFilter, ENT_QUOTES, 'UTF-8') ?>">
+            <div class="catalog-search">
+                <svg width="22" height="22" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="M16 16L21 21" />
+                </svg>
+                <input type="text" id="searchInput" name="search"
+                    placeholder="Search for a product..."
+                    aria-label="Search products"
+                    value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit" class="catalog-search-btn" id="searchBtn">Search</button>
+            </div>
+            <div class="search-methods">
+                <span>Search method</span>
+                <div class="search-actions">
+                    <button type="button" class="method-btn" id="reloadBtn"
+                        aria-pressed="<?= $method === "reload" ? "true" : "false" ?>">Full Reload</button>
+                    <button type="button" class="method-btn" id="ajaxSearchBtn"
+                        aria-pressed="<?= $method === "ajax" ? "true" : "false" ?>">AJAX Fetch</button>
+                    <a href="products.php" class="method-btn">Reset</a>
                 </div>
             </div>
+        </form>
+        <div class="catalog-filters" id="catalogFilters" role="group" aria-label="Product categories">
+            <button type="button" class="method-btn category-btn" data-category=""
+                aria-pressed="<?= $categoryFilter === "" ? "true" : "false" ?>">All</button>
+            <?php foreach ($categories as $category): ?>
+                <button type="button" class="method-btn category-btn"
+                    data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"
+                    aria-pressed="<?= $categoryFilter === $category ? "true" : "false" ?>">
+                    <?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>
+                </button>
+            <?php endforeach; ?>
         </div>
-    </div>
+        <p class="catalog-count" id="productCount" aria-live="polite"><?= $visibleCount ?> <?= $visibleCount === 1 ? "product" : "products" ?></p>
+        <div class="product-grid" id="productGrid"
+            data-images="<?= htmlspecialchars(json_encode($productImages), ENT_QUOTES, 'UTF-8') ?>">
+            <?php if (empty($products)): ?>
+                <div class="product-message">No products found.</div>
+            <?php else: ?>
+                <?php foreach ($products as $product): ?>
+                    <article class="product-card"
+                        data-category="<?= htmlspecialchars($product["category_name"], ENT_QUOTES, 'UTF-8') ?>"
+                        <?= $categoryFilter !== "" && $product["category_name"] !== $categoryFilter ? "hidden" : "" ?>>
+                        <img src="<?= htmlspecialchars(getProductImage($product["product_name"], $productImages), ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($product["product_name"], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                        <span class="product-category"> <?= htmlspecialchars($product["category_name"], ENT_QUOTES, "UTF-8") ?> </span>
+                        <h3 class="product-name"> <?= htmlspecialchars($product["product_name"], ENT_QUOTES, "UTF-8") ?> </h3>
+                        <span class="product-price"> <?= number_format($product["price"], 0, ",", ".") ?> ₫ </span>
+                        <span class="product-stock"> <?= (int) $product["stock_quantity"] ?> in stock · #<?= (int) $product["product_id"] ?> </span>
+                    </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+        <p class="product-message" id="filterEmpty" <?= empty($products) || $visibleCount > 0 ? "hidden" : "" ?>>No products found in this category.</p>
+    </main>
+    <footer class="site-footer">
+        <strong>BellaSally Wholesale</strong>
+        <span>Your Trust, Our Promise.</span>
+        <small>© 2026 · Wholesale Management System</small>
+    </footer>
     <script src="assets/js/ajax_search.js?v=<?= filemtime(__DIR__ . '/assets/js/ajax_search.js') ?>"></script>
 </body>
 </html>
