@@ -120,6 +120,21 @@
                     </form>
                 </div>
             </div>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Add Category</h5>
+                </div>
+
+                <div class="card-body">
+                    <div id="categoryMessage"></div>
+
+                    <form id="categoryForm" class="input-group">
+                        <input type="text" class="form-control" id="category_name" name="category_name" placeholder="New category name" aria-label="New category name" maxlength="100" required>
+                        <button type="submit" class="btn btn-primary" id="categoryButton">Add</button>
+                    </form>
+                </div>
+            </div>
         </div>
 
         <div class="col-lg-8">

@@ -7,8 +7,8 @@ const productIdInput = document.getElementById('product_id');
 const formTitle = document.getElementById('formTitle');
 const submitButton = document.getElementById('submitButton');
 
-function showMessage(message, type) {
-    formMessage.innerHTML = '';
+function showMessage(message, type, container = formMessage) {
+    container.innerHTML = '';
 
     const alert = document.createElement('div');
     alert.className = `alert alert-${type} alert-dismissible fade show`;
@@ -22,7 +22,7 @@ function showMessage(message, type) {
     closeButton.setAttribute('aria-label', 'Close');
 
     alert.appendChild(closeButton);
-    formMessage.appendChild(alert);
+    container.appendChild(alert);
 }
 
 function formatNumber(value) {
@@ -192,5 +192,45 @@ productForm.addEventListener('submit', async function (event) {
         submitButton.textContent = productIdInput.value
             ? 'Update Product'
             : 'Add Product';
+    }
+});
+
+// ----- Add category -----
+const categoryForm = document.getElementById('categoryForm');
+const categoryMessage = document.getElementById('categoryMessage');
+const categoryButton = document.getElementById('categoryButton');
+const categorySelect = document.getElementById('category_id');
+const totalCategories = document.getElementById('totalCategories');
+
+categoryForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    categoryButton.disabled = true;
+
+    try {
+        const response = await fetch('../api/categories.php', {
+            method: 'POST',
+            body: new FormData(categoryForm)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to add category.');
+        }
+
+        // Add the new category to the product form without reloading the page
+        const category = result.data;
+        categorySelect.add(new Option(category.category_name, category.category_id));
+
+        // The first option is "Select a category", so do not count it
+        totalCategories.textContent = categorySelect.options.length - 1;
+
+        categoryForm.reset();
+        showMessage(result.message, 'success', categoryMessage);
+    } catch (error) {
+        showMessage(error.message || 'A network error occurred.', 'danger', categoryMessage);
+    } finally {
+        categoryButton.disabled = false;
     }
 });
