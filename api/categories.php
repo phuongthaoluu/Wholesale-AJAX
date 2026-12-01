@@ -41,6 +41,40 @@
                 exit;
             }
 
+            // category_name is VARCHAR(100)
+            if (mb_strlen($categoryName) > 100) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Category name must not exceed 100 characters.'
+                ]);
+
+                exit;
+            }
+
+            // Do not allow two categories with the same name
+            $checkStmt = $pdo->prepare("
+                SELECT category_id
+                FROM categories
+                WHERE category_name = :category_name
+            ");
+
+            $checkStmt->execute([
+                ':category_name' => $categoryName
+            ]);
+
+            if ($checkStmt->fetch()) {
+                http_response_code(409);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Category already exists.'
+                ]);
+
+                exit;
+            }
+
             $stmt = $pdo->prepare("
                 INSERT INTO categories (category_name)
                 VALUES (:category_name)
@@ -50,11 +84,13 @@
                 ':category_name' => $categoryName
             ]);
 
+            http_response_code(201);
+
             echo json_encode([
                 'success' => true,
                 'message' => 'Category added successfully.',
                 'data' => [
-                    'category_id' => $pdo->lastInsertId(),
+                    'category_id' => (int) $pdo->lastInsertId(),
                     'category_name' => $categoryName
                 ]
             ]);
@@ -74,6 +110,7 @@
 
     } catch (PDOException $e) {
 
+        error_log($e->getMessage());
         http_response_code(500);
 
         echo json_encode([
