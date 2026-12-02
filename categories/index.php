@@ -58,6 +58,7 @@
         }
     </style>
 </head>
+<<<<<<< Updated upstream
 <body class="bg-light">
 
 <nav class="navbar navbar-dark bg-primary">
@@ -72,6 +73,16 @@
         <div>
             <h1 class="fw-bold">Inventory Management</h1>
             <p class="text-muted mb-0">Manage product categories and stock quantities.</p>
+=======
+<body class="management-page">
+    <header class="site-header">
+        <div class="header-top">
+            <span class="header-label"></span>
+            <a href="../products.php" class="brand-logo">
+                <img src="../assets/images/logo.svg" alt="BellaSally Wholesale">
+            </a>
+            
+>>>>>>> Stashed changes
         </div>
         <span id="liveStatus" class="badge rounded-pill text-bg-secondary" data-version="<?= $lastVersion ?>">
             Connecting...
@@ -241,10 +252,53 @@
             </div>
         </div>
     </div>
+<<<<<<< Updated upstream
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../assets/js/inventory.js"></script>
 <script src="../assets/js/long_polling.js"></script>
+=======
+   <footer class="site-footer">
+        <div class="footer-inner">
+            <h2 class="footer-heading">Where To Find Us</h2>
+
+            <div class="footer-row">
+                <span class="footer-item footer-item--fb">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+                        </svg>
+                    </span>
+                    <span>BellaSally Official</span>
+                </span>
+
+                <span class="footer-item footer-item--mail">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 7l9 6 9-6"/>
+                        </svg>
+                    </span>
+                    <span>concierge@bellasally.vn</span>
+                </span>
+
+                <span class="footer-item footer-item--shop">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M6 7h12l1 12H5L6 7z"/>
+                            <path d="M9 7a3 3 0 0 1 6 0"/>
+                        </svg>
+                    </span>
+                    <span>Trusted Wholesale Partner</span>
+                </span>
+            </div>
+            <small class="footer-copy">© 2026 · Wholesale Management System</small>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/inventory.js?v=<?= filemtime(__DIR__ . '/../assets/js/inventory.js') ?>"></script>
+    <script src="../assets/js/long_polling.js"></script>
+>>>>>>> Stashed changes
 </body>
 </html>
