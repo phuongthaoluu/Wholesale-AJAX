@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . "/config/database.php";
 $search = is_string($_GET["search"] ?? "") ? trim($_GET["search"] ?? "") : "";
@@ -49,14 +48,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <a href="products.php" class="brand-logo">
                 <img src="assets/images/logo.svg" alt="BellaSally Wholesale">
             </a>
-            <a href="products.php#searchInput" class="header-search" aria-label="Search products">
-                <svg width="22" height="22" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round">
-                    <circle cx="10.5" cy="10.5" r="6.5" />
-                    <path d="M16 16L21 21" />
-                </svg>
-            </a>
+            
         </div>
         <nav class="site-nav">
             <a href="products.php">Products</a>
@@ -166,10 +158,42 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </div>
-    <footer class="site-footer">
-        <strong>BellaSally Wholesale</strong>
-        <span>Your Trust, Our Promise.</span>
-        <small>© 2026 · Wholesale Management System</small>
+   <footer class="site-footer">
+        <div class="footer-inner">
+            <h2 class="footer-heading">Where To Find Us</h2>
+
+            <div class="footer-row">
+                <span class="footer-item footer-item--fb">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+                        </svg>
+                    </span>
+                    <span>BellaSally Official</span>
+                </span>
+
+                <span class="footer-item footer-item--mail">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 7l9 6 9-6"/>
+                        </svg>
+                    </span>
+                    <span>concierge@bellasally.vn</span>
+                </span>
+
+                <span class="footer-item footer-item--shop">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M6 7h12l1 12H5L6 7z"/>
+                            <path d="M9 7a3 3 0 0 1 6 0"/>
+                        </svg>
+                    </span>
+                    <span>Trusted Wholesale Partner</span>
+                </span>
+            </div>
+            <small class="footer-copy">© 2026 · Wholesale Management System</small>
+        </div>
     </footer>
     <script src="assets/js/benchmark.js"></script>
     <script>
