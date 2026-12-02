@@ -5,7 +5,7 @@
 - Operating system: Microsoft Windows 10 Pro (10.0.19045 Build 19045, x64-based PC)
 - XAMPP / PHP / MariaDB versions: XAMPP Control Panel v3.3.0, PHP 8.2.12, MariaDB 10.4.32
 - Chrome version: Google Chrome 158.0.8127.88 (Official Build) (64-bit)
-- Dataset: number of products = number of products = 1000
+- Dataset: number of products = 1000
 - DevTools "Disable cache": on
 - Network throttling: No throttling
 - Long Polling: server timeout = 25 s, database check interval = 1 s, retry delay = 3 s
