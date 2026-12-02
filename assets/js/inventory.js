@@ -54,6 +54,22 @@ function createStockCell(quantity) {
     return cell;
 }
 
+const inventoryImages = JSON.parse(productTableBody.dataset.images || "{}");
+function createProductNameCell(productName) {
+    const name = productName.trim().toLowerCase().replace(/\s*-\s*lo\s+\d+$/, "");
+    const fileName = Object.prototype.hasOwnProperty.call(inventoryImages, name) ? inventoryImages[name] : "default.jpg";
+    const cell = document.createElement("td");
+    cell.className = "inventory-product-name";
+    const image = document.createElement("img");
+    image.className = "inventory-thumb";
+    image.src = "../assets/images/products/" + fileName;
+    image.alt = "";
+    image.loading = "lazy";
+    cell.appendChild(image);
+    cell.appendChild(document.createTextNode(productName));
+    return cell;
+}
+
 function createEditButton(product) {
     const button = document.createElement('button');
 
@@ -75,7 +91,7 @@ function createProductRow(product) {
     row.dataset.productId = product.product_id;
 
     row.appendChild(createCell(product.product_id));
-    row.appendChild(createCell(product.product_name));
+    row.appendChild(createProductNameCell(product.product_name));
     row.appendChild(createCell(product.category_name));
     row.appendChild(createCell(formatNumber(product.price)));
     row.appendChild(createStockCell(product.stock_quantity));
