@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
+
 function getStockClass(int $quantity): string
 {
     if ($quantity === 0) {
@@ -7,15 +8,18 @@ function getStockClass(int $quantity): string
     }
     return $quantity <= 30 ? 'text-bg-warning' : 'text-bg-success';
 }
+
 $lastVersion = (int) $pdo
     ->query("SELECT COALESCE(MAX(event_id), 0) FROM change_log")
     ->fetchColumn();
+
 $stmt = $pdo->query("
     SELECT category_id, category_name
     FROM categories
     ORDER BY category_id ASC
 ");
 $categories = $stmt->fetchAll();
+
 $stmt = $pdo->query("
     SELECT products.*, categories.category_name
     FROM products
@@ -24,12 +28,14 @@ $stmt = $pdo->query("
     ORDER BY products.product_id DESC
 ");
 $products = $stmt->fetchAll();
+
 $totalProducts = count($products);
 $totalCategories = count($categories);
 $totalStock = 0;
 foreach ($products as $product) {
     $totalStock += (int) $product['stock_quantity'];
 }
+
 $productImages = [
     "nuoc suoi" => "nuoc-suoi.jpg",
     "nuoc ngot pepsi" => "nuoc-ngot-pepsi.jpg",
@@ -42,6 +48,7 @@ $productImages = [
     "gao tui 5kg" => "gao-tui-5kg.jpg",
     "but bi" => "but-bi.jpg"
 ];
+
 function getProductImage($productName, $productImages)
 {
     $name = strtolower(trim($productName));

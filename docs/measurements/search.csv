@@ -1,21 +1,21 @@
 run,method,keyword,result_count,requests_counted,transferred_bytes,ttfb_ms,finish_ms,screenshot,note
-1,full_reload,Pepsi,,,,,,,
-2,full_reload,Pepsi,,,,,,,
-3,full_reload,Pepsi,,,,,,,
-4,full_reload,Pepsi,,,,,,,
-5,full_reload,Pepsi,,,,,,,
-6,full_reload,Pepsi,,,,,,,
-7,full_reload,Pepsi,,,,,,,
-8,full_reload,Pepsi,,,,,,,
-9,full_reload,Pepsi,,,,,,,
-10,full_reload,Pepsi,,,,,,,
-1,ajax,Pepsi,,,,,,,
-2,ajax,Pepsi,,,,,,,
-3,ajax,Pepsi,,,,,,,
-4,ajax,Pepsi,,,,,,,
-5,ajax,Pepsi,,,,,,,
-6,ajax,Pepsi,,,,,,,
-7,ajax,Pepsi,,,,,,,
-8,ajax,Pepsi,,,,,,,
-9,ajax,Pepsi,,,,,,,
-10,ajax,Pepsi,,,,,,,
+1,full_reload,Pepsi,100,12,1600000,31.18,674,search_full_01.png,"request doc 55.66ms, resources 1.7MB"
+2,full_reload,Pepsi,100,12,1600000,23.03,531,,"request doc 45.69ms, DOMContentLoaded 518ms"
+3,full_reload,Pepsi,100,12,1600000,11.15,745,,"request doc 31.11ms, DOMContentLoaded 723ms"
+4,full_reload,Pepsi,100,12,1600000,11.91,647,,"request doc 38.60ms, DOMContentLoaded 607ms"
+5,full_reload,Pepsi,100,12,,31.89,,,"request doc 51.11ms, thanh tong bi cat"
+6,full_reload,Pepsi,100,12,1600000,9.55,773,,"request doc 34.06ms, DOMContentLoaded 727ms"
+7,full_reload,Pepsi,100,12,,,,,"request doc time 74ms, thieu Timing va thanh tong"
+8,full_reload,Pepsi,100,12,1600000,12.41,723,,"request doc 40.84ms, DOMContentLoaded 680ms"
+9,full_reload,Pepsi,100,12,1600000,30.51,715,,"request doc 50.79ms, DOMContentLoaded 646ms"
+10,full_reload,Pepsi,100,12,1600000,9.25,920,,"request doc 28.36ms, DOMContentLoaded 872ms"
+1,ajax,Pepsi,100,1,13600,6.06,,"search_ajax_01.png","request search_products.php 9.27ms, resources 13.3 kB"
+2,ajax,Pepsi,100,2,27100,6.72,,"search_ajax_02.png","2 request (9ms va 8ms), Timing dong 2: 8.74ms"
+3,ajax,Pepsi,100,3,40700,11.67,,"search_ajax_03.png","3 request (9ms, 8ms, 13ms), Timing dong 3: 14.16ms"
+4,ajax,Pepsi,100,4,54200,33.44,,"search_ajax_04.png","4 request (9ms, 8ms, 13ms, 35ms), Timing dong 4: 35.20ms"
+5,ajax,Pepsi,100,5,67800,23.23,,"search_ajax_05.png","5 request (9ms, 8ms, 13ms, 35ms, 25ms), Timing dong 5: 25.67ms"
+6,ajax,Pepsi,100,6,81300,6.13,,"search_ajax_06.png","6 request (9ms, 8ms, 13ms, 35ms, 25ms, 7ms), Timing dong 6: 8.06ms"
+7,ajax,Pepsi,100,8,219000,13.55,,"search_ajax_07.png","8 request (gom 1 lan search rong 124kB, pepsi moi nhat 16ms), Timing dong 8: 16.72ms"
+8,ajax,Pepsi,100,9,233000,6.06,,"search_ajax_08.png","9 request (gom 1 lan search rong 124kB, pepsi moi nhat 8ms), Timing dong 9: 8.27ms"
+9,ajax,Pepsi,100,11,260000,8.36,,"search_ajax_09.png","11 request loc Fetch/XHR trong phien, Timing dong 10: 10.51ms"[cite: 22]
+10,ajax,Pepsi,100,11,260000,8.71,,"search_ajax_10.png","11 request loc Fetch/XHR (10 lan pepsi, 1 lan rong 124kB), Timing dong 11: 10.68ms"
