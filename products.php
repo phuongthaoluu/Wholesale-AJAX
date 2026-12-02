@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . "/auth/auth_check.php";
 require_once __DIR__ . "/config/database.php";
 $search = is_string($_GET["search"] ?? "") ? trim($_GET["search"] ?? "") : "";
 $method = $_GET["method"] ?? "ajax";
@@ -62,13 +63,21 @@ function getProductImage($productName, $productImages)
         href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body>
     <header class="site-header">
         <div class="header-top">
             <span class="header-label"></span>
+
             <a href="products.php" class="brand-logo">
                 <img src="assets/images/logo.svg" alt="BellaSally Wholesale">
+            </a>
+
+            <a href="logout.php" class="logout-btn">
+                <i class="fa fa-sign-out"></i>
+                Logout
             </a>
         </div>
         <nav class="site-nav">

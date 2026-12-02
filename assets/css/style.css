@@ -792,6 +792,23 @@ img {
     }
 }
 
+.management-page {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--banner-pink) 0%,
+        var(--banner-pink) 8%,
+        var(--banner-stripe) 8%,
+        var(--banner-stripe) 16%
+    );
+
+    color: var(--text-primary);
+}
+.management-page .site-header {
+    background-color: var(--background);
+}
+.management-page .site-footer {
+    background-color: var(--primary);
+}
 
 .management-page .container,
 .management-page .container-fluid {
@@ -801,22 +818,21 @@ img {
     padding-right: 0;
 }
 .management-page .management-title {
-    color: var(--primary);
-    font-size: clamp(27px, 3vw, 37px);
+    color: #FFFFFF !important;
     font-weight: 800;
-    letter-spacing: -1px;
+    text-shadow: 0 2px 4px rgba(136, 14, 79, 0.18);
 }
 .management-page .card {
+    background-color: var(--surface);
     border: 1px solid var(--border-color) !important;
     border-radius: var(--radius-md);
-    box-shadow: none !important;
-    background: var(--surface);
+    box-shadow: 0 4px 14px rgba(136, 14, 79, 0.08) !important;
+    overflow: hidden;
 }
 .management-page .card-header {
-    background: var(--primary) !important;
+    background-color: var(--primary) !important;
     color: var(--surface);
     border-bottom: 1px solid var(--border-color);
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 .management-page .card-header h5 {
     color: var(--surface);
@@ -834,14 +850,6 @@ img {
     box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.12);
 }
 .management-page .btn-primary {
-    --bs-btn-bg: var(--primary);
-    --bs-btn-border-color: var(--primary);
-    --bs-btn-hover-bg: var(--primary-dark);
-    --bs-btn-hover-border-color: var(--primary-dark);
-    --bs-btn-active-bg: var(--primary-dark);
-    --bs-btn-active-border-color: var(--primary-dark);
-    --bs-btn-disabled-bg: var(--primary);
-    --bs-btn-disabled-border-color: var(--primary);
     background-color: var(--primary);
     border-color: var(--primary);
     color: var(--surface);
@@ -884,14 +892,14 @@ img {
     box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.15);
 }
 .management-page .inventory-stats .card {
-    background: var(--primary-light);
-    height: 100%;
+    background-color: var(--primary-light);
 }
 .management-page .inventory-stats h3 {
     color: var(--primary);
     font-size: 2rem;
 }
 .management-page .table {
+    background-color: var(--surface);
     color: var(--text-primary);
 }
 .management-page .table th,
@@ -900,11 +908,8 @@ img {
     vertical-align: middle;
 }
 .management-page .table thead th {
-    --bs-table-bg: var(--primary-light);
     background-color: var(--primary-light);
     color: var(--primary-dark);
-    border-color: var(--border-color);
-    white-space: nowrap;
 }
 .management-page .inventory-thumb {
     width: 36px;
@@ -972,4 +977,65 @@ img {
     .management-page .row-highlight > td {
         animation: none;
     }
+}
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: fit-content;
+    padding: 8px 14px;
+    margin-left: auto;
+
+    background: var(--primary);
+    color: #FFFFFF;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    background: var(--primary-dark);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.logout-icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.logout-btn:hover {
+    background: var(--primary-dark);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.logout-btn span {
+    font-size: 17px;
+}
+.logout-icon {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+.logout-btn i {
+    font-size: 16px;
+    line-height: 1;
 }
