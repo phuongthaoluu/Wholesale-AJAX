@@ -1,14 +1,14 @@
 run,scenario,transferred_bytes,resource_bytes,ttfb_ms,content_download_ms,wait_s_activity_log,delay_ms_activity_log,dom_ms_activity_log,screenshot,note
-1,stock_update,,,,,,,,,
-2,stock_update,,,,,,,,,
-3,stock_update,,,,,,,,,
-4,stock_update,,,,,,,,,
-5,stock_update,,,,,,,,,
-6,stock_update,,,,,,,,,
-7,stock_update,,,,,,,,,
-8,stock_update,,,,,,,,,
-9,stock_update,,,,,,,,,
-10,stock_update,,,,,,,,,
-T1,timeout,,,,,,,,,
-T2,timeout,,,,,,,,,
-T3,timeout,,,,,,,,,
+1,stock_update,614,307,19200,0.29,6.10,165,52.9,lp_update_01.png,Do uong -> stock 9
+2,stock_update,614,307,4050,0.72,5.07,1039,65.6,,But bi -> stock 34
+3,stock_update,614,307,1010,0.38,1.02,819,67.6,,Gao tui 5kg -> stock 25
+4,stock_update,614,307,1010,0.38,23.24,232,62.1,,Mi goi -> stock 190
+5,stock_update,614,307,5040,0.35,5.05,232,51.5,,Hop dung thuc pham -> stock 185
+6,stock_update,614,307,5040,0.35,17.18,140,38.5,,Ly nhua -> stock 180
+7,stock_update,614,307,18200,0.39,18.25,372,52.2,,Keo sua -> stock 175
+8,stock_update,614,307,6110,0.46,6.10,125,56.4,,Banh quy -> stock 168
+9,stock_update,614,307,6060,0.47,7.09,1049,39.1,,Nuoc cam -> stock 161
+10,stock_update,614,307,10080,0.54,10.12,744,42.6,,Nuoc ngot Pepsi -> stock 152
+T1,timeout,410,102,25210,0.96,,,,lp_timeout_01.png,no change
+T2,timeout,410,102,25190,1.08,,,,no change
+T3,timeout,410,102,25210,0.71,,,,no change
