@@ -134,6 +134,12 @@ among the three communication approaches.
     |
     |-- docs/
     |   |-- measurements/
+    |       |-- conditions.md
+    |       |-- long_polling.csv
+    |       |-- search.csv
+    |   |-- screenshots/
+    |   |-- testing/
+    |          |-- screenshots/
     |   |-- screenshots/
     |
     |-- includes/
@@ -523,8 +529,11 @@ not used in inventory calculations.
 The project uses the following Git branches:
 
 - main
+- docs/integration-testing
 - feature/product-search
 - feature/inventory-polling
+- feature/ui-polish
+
 
 The main branch contains the integrated application.
 

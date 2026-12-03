@@ -13,7 +13,7 @@
 | Application URL | `http://localhost/demo/GK/Wholesale-AJAX/` |
 | Target branch | `main` |
 | Target commit | `dc814fd` |
-| Functional test dataset | 10 products and 5 categories |
+| Functional test dataset | 11 products and 5 categories |
 
 The integration tests covered product search, category filtering, inventory updates, Long Polling, performance measurement, navigation, and session-based access control. 
 
