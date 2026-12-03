@@ -56,7 +56,7 @@ The following results are based on manual testing and team confirmation. PASS in
 | Failed | 0 |
 | Pending | 0 |
 | Pass rate | 100% |
-| Evidence screenshots | 26 |
+| Evidence screenshots | 24 |
 
 All 15 integration test cases passed according to the team's confirmation. No functional failures were reported during the test session.
 
@@ -72,7 +72,6 @@ The 26 screenshots are organized by test case ID. They represent the observed ap
 | IT-03 | Shared evidence from IT-01 and IT-02 | Successful search operations using both methods. The same-keyword equivalence result was confirmed separately. |
 | IT-04 | [Unmatched Category — AJAX](screenshots/IT-04_unmatched_category.png) | Pepsi search with the household category selected; zero results. |
 | IT-04 | [Unmatched Category — Full Reload](screenshots/IT-04_reload_unmatched_category.png) | Search for `nuoc` with the confectionery category selected; zero results. |
-| IT-05 | [No Results — Full Reload](screenshots/IT-05_reload_no_results.png) | Full Reload search for `ZZZ_NOT_FOUND_123`; zero results. |
 | IT-05 | [No Results — AJAX](screenshots/IT-05_ajax_no_results.png) | AJAX search for the same nonexistent keyword; zero results. |
 | IT-05 | [Additional Unmatched Search](screenshots/IT-05_ajax_other_no_results.png) | AJAX search for `21wqeferterw`; zero results. |
 | IT-06 | [Benchmark Before Update](screenshots/IT-06_benchmark_before.png) | Active Long Polling with Pepsi stock at 100. |
@@ -92,7 +91,6 @@ The 26 screenshots are organized by test case ID. They represent the observed ap
 | IT-14 | [Invalid Credentials](screenshots/IT-14_invalid_credentials.png) | Invalid username `Admin1` and the corresponding authentication error. |
 | IT-14 | [Login Form](screenshots/IT-14_login_form.png) | Admin login form with a masked password. |
 | IT-14 | [Successful Login](screenshots/IT-14_login_success.png) | Authenticated Products page displaying Admin. |
-| IT-14 | [Logout Control](screenshots/IT-14_logout_control.png) | Logout option displayed in the expanded sidebar. |
 | IT-14 | [After Logout](screenshots/IT-14_after_logout.png) | Login page following logout and protected-page access testing. |
 | IT-15 | [Products Page](screenshots/IT-15_products.png) | Product catalog and expanded sidebar navigation. |
 | IT-15 | [Inventory Page](screenshots/IT-15_inventory.png) | Inventory interface displaying 11 products, 5 categories, and a total stock quantity of 920. |
