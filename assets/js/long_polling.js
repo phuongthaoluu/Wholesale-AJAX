@@ -89,8 +89,8 @@ async function longPoll() {
                 'success'
             );
         }
-
-        setLiveStatus('Live', 'success');
+        setLiveStatus('Live', 'success')
+        
     } catch (error) {
         console.error('Long Polling error:', error);
         setLiveStatus('Reconnecting...', 'warning');

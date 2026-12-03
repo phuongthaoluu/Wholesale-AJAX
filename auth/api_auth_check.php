@@ -17,3 +17,4 @@ if (!$isLoggedIn) {
     ]);
     exit;
 }
+session_write_close();
