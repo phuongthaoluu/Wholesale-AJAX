@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../auth/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
 function getStockClass(int $quantity): string
@@ -64,6 +65,8 @@ function getProductImage($productName, $productImages)
     <title>Inventory and Stock Management - BellaSally Wholesale</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body class="management-page">
     <header class="site-header">
@@ -72,13 +75,10 @@ function getProductImage($productName, $productImages)
             <a href="../products.php" class="brand-logo">
                 <img src="../assets/images/logo.svg" alt="BellaSally Wholesale">
             </a>
-            <a href="../products.php#searchInput" class="header-search" aria-label="Search products">
-                <svg width="22" height="22" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round">
-                    <circle cx="10.5" cy="10.5" r="6.5" />
-                    <path d="M16 16L21 21" />
-                </svg>
+        
+            <a href="../logout.php" class="logout-btn">
+                <i class="fa fa-sign-out"></i>
+                Logout
             </a>
         </div>
         <nav class="site-nav">
@@ -90,7 +90,7 @@ function getProductImage($productName, $productImages)
     <div class="container py-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
-                <h1 class="management-title">Inventory Management.</h1>
+                <h1 class="management-title">Inventory Management</h1>
                 <p class="text-muted mb-0">Manage categories, products and stock quantities.</p>
             </div>
             <span id="liveStatus" class="badge rounded-pill text-bg-secondary" data-version="<?= $lastVersion ?>">
@@ -247,9 +247,41 @@ function getProductImage($productName, $productImages)
         </div>
     </div>
     <footer class="site-footer">
-        <strong>BellaSally Wholesale</strong>
-        <span>Your Trust, Our Promise.</span>
-        <small>© 2026 · Wholesale Management System</small>
+        <div class="footer-inner">
+            <h2 class="footer-heading">Where To Find Us</h2>
+
+            <div class="footer-row">
+                <span class="footer-item footer-item--fb">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+                        </svg>
+                    </span>
+                    <span>BellaSally Official</span>
+                </span>
+
+                <span class="footer-item footer-item--mail">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 7l9 6 9-6"/>
+                        </svg>
+                    </span>
+                    <span>concierge@bellasally.vn</span>
+                </span>
+
+                <span class="footer-item footer-item--shop">
+                    <span class="footer-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M6 7h12l1 12H5L6 7z"/>
+                            <path d="M9 7a3 3 0 0 1 6 0"/>
+                        </svg>
+                    </span>
+                    <span>Trusted Wholesale Partner</span>
+                </span>
+            </div>
+            <small class="footer-copy">© 2026 · Wholesale Management System</small>
+        </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/inventory.js?v=<?= filemtime(__DIR__ . '/../assets/js/inventory.js') ?>"></script>

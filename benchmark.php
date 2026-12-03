@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . "/auth/auth_check.php";
 require_once __DIR__ . "/config/database.php";
 $search = is_string($_GET["search"] ?? "") ? trim($_GET["search"] ?? "") : "";
 $method = $_GET["method"] ?? "reload";
@@ -40,6 +42,8 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body class="management-page">
     <header class="site-header">
@@ -47,6 +51,10 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <span class="header-label"></span>
             <a href="products.php" class="brand-logo">
                 <img src="assets/images/logo.svg" alt="BellaSally Wholesale">
+            </a>
+            <a href="logout.php" class="logout-btn">
+                <i class="fa fa-sign-out"></i>
+                Logout
             </a>
             
         </div>
@@ -57,7 +65,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </nav>
     </header>
     <div class="container mt-4">
-        <h1 class="management-title">Performance Benchmark.</h1>
+        <h1 class="management-title">Performance Benchmark</h1>
         <p class="text-muted">Compare three client-server communication methods.</p>
         <div class="benchmark-methods" role="group" aria-label="Communication method">
             <button type="button" class="method-btn" data-method="reload"
