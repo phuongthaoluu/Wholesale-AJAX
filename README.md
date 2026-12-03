@@ -1,4 +1,3 @@
-
 # Wholesale-AJAX
 
 ## 1. Project Overview
@@ -71,6 +70,15 @@ among the three communication approaches.
 - Measure Time to First Byte (TTFB).
 - Observe DOM update behavior.
 
+- Automatically measure request sizes and TTFB using the browser Performance API.
+- Support manual measurements collected from Chrome DevTools.
+- Record search, stock update, and polling timeout scenarios separately.
+- Store experiment records in browser localStorage.
+- Calculate average results by measurement source, method, scenario, and keyword.
+- Export experimental results to CSV.
+- Delete individual measurements or clear experiment history.
+- Provide a responsive workspace with a collapsible sidebar.
+
 ### 3.4. Data Validation and Error Handling
 
 - Use PDO prepared statements to prevent SQL injection.
@@ -81,6 +89,7 @@ among the three communication approaches.
 - Return appropriate HTTP status codes.
 - Automatically retry Long Polling after connection errors.
 
+
 ## 4. Project Structure
 
     Wholesale-AJAX/
@@ -90,10 +99,26 @@ among the three communication approaches.
     |   |-- save_product.php
     |   |-- search_products.php
     |
+    |-- auth/
+    |   |-- auth_check.php
+    |   |-- api_auth_check.php
+    |
     |-- assets/
+    |   |-- css/
+    |   |   |-- style.css
+    |   |   |-- login.css
+    |   |   |-- dashboard.css
+    |   |
+    |   |-- images/
+    |   |   |-- products/
+    |   |   |-- logo.svg
+    |   |   |-- hero-products.webp
+    |   |
     |   |-- js/
     |       |-- ajax_search.js
     |       |-- benchmark.js
+    |       |-- benchmark_metrics.js
+    |       |-- dashboard.js
     |       |-- inventory.js
     |       |-- long_polling.js
     |
@@ -115,13 +140,17 @@ among the three communication approaches.
     |   |-- screenshots/
     |   |-- testing/
     |          |-- screenshots/
+    |   |-- screenshots/
     |
     |-- includes/
     |   |-- site_navigation.php
     |
     |-- .gitignore
-    |-- benchmark.php
+    |-- index.php
+    |-- login.php
+    |-- logout.php
     |-- products.php
+    |-- benchmark.php
     |-- README.md
 
 ## 5. System Requirements
@@ -247,7 +276,25 @@ is accessed using the following URLs:
 Users can navigate between the three pages using the
 navigation bar.
 
-No application login is required for this demonstration.
+
+### Demo Account
+
+Authentication is required to access the application.
+
+| Username | Password |
+| --- | --- |
+| Admin | demo123 |
+
+Login page:
+
+    http://localhost/Wholesale-AJAX/login.php
+
+For a nested project directory, adjust the URL accordingly.
+
+The application uses PHP sessions to protect pages and API endpoints.
+Unauthenticated API requests return HTTP 401.
+
+The demo credentials are intended for local educational use only.
 
 ## 7. Testing the Communication Methods
 
@@ -440,6 +487,42 @@ Measurement files:
 
 Experimental conclusions should be based on actual
 measurements collected from the running application.
+
+### 9.5. Automatic and Manual Measurement
+
+The Benchmark page provides two measurement modes.
+
+Auto Measurement:
+- Uses Navigation Timing for Full-Page Reload.
+- Uses Resource Timing for AJAX and Long Polling.
+- Automatically records successful experimental operations.
+- Stores results in localStorage.
+- Calculates average measurements.
+- Supports CSV export.
+
+Manual Measurement:
+- Allows users to enter actual Chrome DevTools measurements.
+- Supports independent verification of automatic measurements.
+
+Automatic and manual results are grouped separately.
+
+Transfer sizes reported by the Performance API may differ from
+Chrome DevTools measurements. Cross-origin resource timing
+restrictions may prevent the calculation of total transferred size.
+
+Long Polling waiting time must not be interpreted as server
+processing time or inventory update latency.
+
+DOM JavaScript timing measures synchronous table rendering,
+not complete browser rendering or painting.
+
+### 9.6. Demonstration Data
+
+Product ratings and sold quantities are illustrative values
+generated from product IDs for visual demonstration.
+
+They are not actual customer ratings or sales records and are
+not used in inventory calculations.
 
 ## 10. Development Workflow
 
