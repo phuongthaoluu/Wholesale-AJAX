@@ -112,6 +112,12 @@ among the three communication approaches.
     |       |-- conditions.md
     |       |-- long_polling.csv
     |       |-- search.csv
+    |   |-- screenshots/
+    |   |-- testing/
+    |          |-- screenshots/
+    |
+    |-- includes/
+    |   |-- site_navigation.php
     |
     |-- .gitignore
     |-- benchmark.php
@@ -440,8 +446,11 @@ measurements collected from the running application.
 The project uses the following Git branches:
 
 - main
+- docs/integration-testing
 - feature/product-search
 - feature/inventory-polling
+- feature/ui-polish
+
 
 The main branch contains the integrated application.
 
