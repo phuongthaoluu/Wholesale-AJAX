@@ -62,7 +62,7 @@ All 15 integration test cases passed according to the team's confirmation. No fu
 
 ## 4. Screenshot Evidence
 
-The 26 screenshots are organized by test case ID. They represent the observed application behavior during manual integration testing. Several test cases share evidence where the same workflow covers multiple functions.
+The 24 screenshots are organized by test case ID. They represent the observed application behavior during manual integration testing. Several test cases share evidence where the same workflow covers multiple functions.
 
 | Test case | Screenshot | Observation |
 | --- | --- | --- |
