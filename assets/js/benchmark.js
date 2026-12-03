@@ -11,11 +11,15 @@ function setStatus(message, type = "info") {
     benchmarkStatus.className = `alert alert-${type} mt-3 mb-0`;
     benchmarkStatus.textContent = message;
 }
-
 benchmarkForm.addEventListener("submit", function(event) {
+    if (runTestBtn.disabled) {
+        event.preventDefault();
+        return;
+    }
     const method = methodSelect.value;
     if (method === "reload") {
         stopPolling();
+        window.BenchmarkMetrics?.prepareReload(searchInput.value);
         return;
     }
     event.preventDefault();
@@ -31,16 +35,14 @@ benchmarkForm.addEventListener("submit", function(event) {
         }
     }
 });
-
-
 async function runAjaxBenchmark() {
     const keyword = searchInput.value.trim();
     runTestBtn.disabled = true;
     runTestBtn.textContent = "Loading...";
     setStatus("Loading products using AJAX...");
     try {
-        const url = "api/search_products.php?search="
-            + encodeURIComponent(keyword);
+        const url = "api/search_products.php?search=" + encodeURIComponent(keyword);
+        const timingStart = performance.now();
         const response = await fetch(url, {
             cache: "no-store"
         });
@@ -51,7 +53,21 @@ async function runAjaxBenchmark() {
         if (!result.success || !Array.isArray(result.data)) {
             throw new Error("Invalid API response");
         }
+        const timing = {
+            url,
+            start: timingStart,
+            end: performance.now()
+        };
+        const domStart = performance.now();
         renderBenchmarkProducts(result.data);
+        window.BenchmarkMetrics?.record(
+            "ajax",
+            "search",
+            keyword,
+            timing,
+            null,
+            performance.now() - domStart
+        );
         setStatus(
             "AJAX completed. The page was not reloaded.",
             "success"
@@ -59,13 +75,11 @@ async function runAjaxBenchmark() {
     } catch (error) {
         console.error("AJAX Error:", error);
         setStatus("Unable to load products.", "danger");
-
     } finally {
         runTestBtn.disabled = false;
         runTestBtn.textContent = "Run Test";
     }
 }
-
 function renderBenchmarkProducts(products) {
     benchmarkTableBody.innerHTML = "";
     if (products.length === 0) {
@@ -78,7 +92,6 @@ function renderBenchmarkProducts(products) {
         `;
         return;
     }
-
     products.forEach(function(product) {
         const row = document.createElement("tr");
         const cells = [
@@ -97,8 +110,8 @@ function renderBenchmarkProducts(products) {
     });
 }
 async function requestLongPolling(signal) {
-    const url = "api/long_poll.php?since_version="
-        + encodeURIComponent(sinceVersion);
+    const url = "api/long_poll.php?since_version=" + encodeURIComponent(sinceVersion);
+    const timingStart = performance.now();
     const response = await fetch(url, {
         cache: "no-store",
         signal: signal
@@ -110,17 +123,22 @@ async function requestLongPolling(signal) {
     if (!result.success || !result.data) {
         throw new Error("Invalid Long Polling response");
     }
-    return result.data;
+    return {
+        data: result.data,
+        timing: {
+            url,
+            start: timingStart,
+            end: performance.now()
+        }
+    };
 }
-
 async function loadPollingProducts(keyword, signal) {
-    const url = "api/search_products.php?search="
-        + encodeURIComponent(keyword);
+    const url = "api/search_products.php?search=" + encodeURIComponent(keyword);
+    const timingStart = performance.now();
     const response = await fetch(url, {
         cache: "no-store",
         signal: signal
     });
-
     if (!response.ok) {
         throw new Error("HTTP error: " + response.status);
     }
@@ -128,9 +146,15 @@ async function loadPollingProducts(keyword, signal) {
     if (!result.success || !Array.isArray(result.data)) {
         throw new Error("Invalid API response");
     }
-    return result.data;
+    return {
+        data: result.data,
+        timing: {
+            url,
+            start: timingStart,
+            end: performance.now()
+        }
+    };
 }
-
 async function startPolling() {
     if (pollingActive) {
         return;
@@ -143,14 +167,23 @@ async function startPolling() {
     searchInput.disabled = true;
     setStatus("Starting Long Polling...");
     try {
-        const products = await loadPollingProducts(
+        const loaded = await loadPollingProducts(
             keyword,
             controller.signal
         );
         if (controller.signal.aborted) {
             return;
         }
-        renderBenchmarkProducts(products);
+        const domStart = performance.now();
+        renderBenchmarkProducts(loaded.data);
+        window.BenchmarkMetrics?.record(
+            "polling",
+            "search",
+            keyword,
+            loaded.timing,
+            null,
+            performance.now() - domStart
+        );
     } catch (error) {
         if (!controller.signal.aborted) {
             console.error("Loading Error:", error);
@@ -166,21 +199,39 @@ async function startPolling() {
                 controller.signal,
                 AbortSignal.timeout(35000)
             ]);
-            const data = await requestLongPolling(signal);
+            const poll = await requestLongPolling(signal);
+            const data = poll.data;
             if (controller.signal.aborted) {
                 break;
             }
             if (data.timeout) {
+                window.BenchmarkMetrics?.record(
+                    "polling",
+                    "timeout",
+                    keyword,
+                    poll.timing,
+                    null,
+                    null
+                );
                 continue;
             }
-            const products = await loadPollingProducts(
+            const loaded = await loadPollingProducts(
                 keyword,
                 signal
             );
             if (controller.signal.aborted) {
                 break;
             }
-            renderBenchmarkProducts(products);
+            const domStart = performance.now();
+            renderBenchmarkProducts(loaded.data);
+            window.BenchmarkMetrics?.record(
+                "polling",
+                "update",
+                keyword,
+                poll.timing,
+                loaded.timing,
+                performance.now() - domStart
+            );
             sinceVersion = Number(data.version);
             setStatus(
                 "Product changes detected. Table updated automatically.",
@@ -201,7 +252,6 @@ async function startPolling() {
         }
     }
 }
-
 function stopPolling() {
     pollingActive = false;
     if (pollingController !== null) {
@@ -211,7 +261,6 @@ function stopPolling() {
     runTestBtn.textContent = "Run Test";
     searchInput.disabled = false;
 }
-
 methodSelect.addEventListener("change", function() {
     stopPolling();
     setStatus("Select a method and click Run Test.");
